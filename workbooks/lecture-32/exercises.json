@@ -1,0 +1,259 @@
+{
+  "id": "lecture-32",
+  "course": "COMP 1001: Introduction to Programming",
+  "title": "Lecture 32 Workbook",
+  "subtitle": "Reading and writing text files",
+  "exercises": {
+    "s1-ide1": {
+      "type": "short",
+      "xp": 2,
+      "minChars": 10,
+      "rows": 2,
+      "placeholder": "Write your answer in your own words…",
+      "answer": "SXQgaXMgaW4gdGhlIHdvcmtpbmcgZGlyZWN0b3J5LiBUaGUgSURFIHNldHMgaXQsIG9mdGVuIHRvIHRoZSBmb2xkZXIgb2YgdGhlIHByb2plY3Qgb3IgdGhlIHByb2dyYW0u"
+    },
+    "s1-ide2": {
+      "type": "short",
+      "xp": 2,
+      "minChars": 10,
+      "rows": 3,
+      "placeholder": "Write your answer in your own words…",
+      "answer": "SXQgaG9sZHMgdGhlIHRocmVlIGxpbmVzIHNob3duIGJlbG93LgoKYDgyYAoKYDkxYAoKYDc2YA=="
+    },
+    "q1": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "B",
+            "b"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "B"
+        }
+      }
+    },
+    "q2": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "False",
+            "false"
+          ],
+          "placeholder": "",
+          "width": "5rem",
+          "show": "False"
+        },
+        "b2": {
+          "accept": [
+            "True",
+            "true"
+          ],
+          "placeholder": "",
+          "width": "5rem",
+          "show": "True"
+        }
+      }
+    },
+    "q3": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "\"r\"",
+            "r",
+            "'r'"
+          ],
+          "placeholder": "mode",
+          "width": "5rem",
+          "show": "\"r\""
+        },
+        "b2": {
+          "accept": [
+            "\"a\"",
+            "a",
+            "'a'"
+          ],
+          "placeholder": "mode",
+          "width": "5rem",
+          "show": "\"a\""
+        },
+        "b3": {
+          "accept": [
+            "\"w\"",
+            "w",
+            "'w'"
+          ],
+          "placeholder": "mode",
+          "width": "5rem",
+          "show": "\"w\""
+        },
+        "b4": {
+          "accept": [
+            "\"x\"",
+            "x",
+            "'x'"
+          ],
+          "placeholder": "mode",
+          "width": "5rem",
+          "show": "\"x\""
+        }
+      }
+    },
+    "q4": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "C",
+            "c"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "C"
+        }
+      }
+    },
+    "q5": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "102030"
+          ],
+          "placeholder": "line",
+          "width": "6rem",
+          "show": "102030"
+        },
+        "b2": {
+          "accept": [
+            "end"
+          ],
+          "placeholder": "line",
+          "width": "5rem",
+          "show": "end"
+        }
+      }
+    },
+    "q6": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "d"
+          ],
+          "placeholder": "line",
+          "width": "5rem",
+          "show": "d"
+        },
+        "b2": {
+          "accept": [
+            "e"
+          ],
+          "placeholder": "line",
+          "width": "5rem",
+          "show": "e"
+        }
+      }
+    },
+    "q7": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "B",
+            "b"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "B"
+        }
+      }
+    },
+    "q8": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "'red\\n'"
+          ],
+          "placeholder": "output",
+          "width": "6rem",
+          "show": "'red\\n'"
+        },
+        "b2": {
+          "accept": [
+            "['green\\n', 'blue\\n']"
+          ],
+          "placeholder": "output",
+          "width": "15rem",
+          "show": "['green\\n', 'blue\\n']"
+        },
+        "b3": {
+          "accept": [
+            "2"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "2"
+        }
+      }
+    },
+    "q9": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "line"
+          ],
+          "placeholder": "answer",
+          "width": "5rem",
+          "show": "line"
+        },
+        "b2": {
+          "accept": [
+            "int"
+          ],
+          "placeholder": "answer",
+          "width": "5rem",
+          "show": "int"
+        },
+        "b3": {
+          "accept": [
+            "strip"
+          ],
+          "placeholder": "answer",
+          "width": "5rem",
+          "show": "strip"
+        }
+      }
+    },
+    "p1a": {
+      "type": "short",
+      "xp": 2,
+      "minChars": 10,
+      "rows": 3,
+      "placeholder": "Write your answer in your own words…",
+      "answer": "VGhlIGZpbGUgaG9sZHMgb25lIGxpbmUgYmVjYXVzZSBvcGVuaW5nIGl0IHdpdGggYCJ3ImAgZXJhc2VzIGl0cyBvbGQgY29udGVudHMgb24gZWFjaCBydW4uCgpgSGVsbG8sIFdvcmxkIWA="
+    },
+    "p1b": {
+      "type": "short",
+      "xp": 2,
+      "minChars": 10,
+      "rows": 3,
+      "placeholder": "Write your answer in your own words…",
+      "answer": "VGhlIGZpbGUgaG9sZHMgdHdvIGxpbmVzIGJlY2F1c2UgZWFjaCBydW4gYWRkcyBhIGxpbmUgYXQgdGhlIGVuZC4KCmBIZWxsbywgV29ybGQhYAoKYEhlbGxvLCBXb3JsZCFg"
+    }
+  }
+}

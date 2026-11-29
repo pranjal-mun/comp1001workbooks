@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COMP 1001 – Lecture 33 Workbook</title>
+  <link rel="icon" href="../../runtime/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../runtime/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="stylesheet" href="../../runtime/workbook.css">
+  <script type="module">
+    import { initWorkbook } from "../../runtime/workbook.js";
+    initWorkbook({ id: "lecture-33", specs: "./exercises.json" });
+  </script>
+</head>
+<body>
+<main>
+
+<div class="wb-title-block">
+  <div>
+    <div class="wb-course">COMP 1001: Introduction to Programming</div>
+    <h1>Lecture 33 Workbook</h1>
+    <div class="wb-subtitle">Handling file errors</div>
+    <p class="wb-meta">Pranjal Patra<br>Department of Computer Science, Memorial University of Newfoundland</p>
+  </div>
+  <img src="../../runtime/img/mun-logo.svg" alt="Memorial University of Newfoundland">
+</div>
+
+<section class="wb-outcomes">
+  <h2 id="outcomes" data-toc-title="Learning outcomes">Learning outcomes</h2>
+  <p>A program can keep working when a file is missing or holds bad data if it handles the error. Write and run the Coding Practice programs in your own IDE.</p>
+  <p>Reading: §7.4, §7.5</p>
+  <ul>
+    <li>Handle a bad line in a file with a <code>try</code> statement inside the loop.</li>
+    <li>Explain how reading moves the file cursor, and use <code>seek(0)</code>.</li>
+    <li>Handle <code>FileNotFoundError</code>, <code>PermissionError</code> and <code>FileExistsError</code>, with <code>else</code> and <code>finally</code> where they help.</li>
+    <li>Tell a text file from a binary file.</li>
+    <li>Write a function that reads a file and lets its errors pass to the caller, and a caller that handles them.</li>
+  </ul>
+  <p class="wb-meta">Exercises award XP when you get them right; XP can be spent to reveal a model answer.</p>
+</section>
+<hr>
+<p class="wb-part" id="part-bad-data">Bad data</p>
+<h2 id="s1">1. A line in the file can be bad</h2>
+<p>The score file from Lecture 32 holds one whole-number score on each line. The program adds a score and reads the file. A bad line can stop it. The program can also fail if the file is missing or the operating system denies access.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.write(<span class="wb-str">"76\n"</span>)
+
+scores = []
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> line <span class="wb-kw">in</span> score_file:
+        scores.append(<span class="wb-fn">int</span>(line.strip()))
+<span class="wb-fn">print</span>(scores)</code></pre>
+<p>After the write, the file holds these scores.</p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<p>Output:</p>
+<pre class="wb-output">[82, 91, 76]</pre>
+<p>The next program opens the file without an error. When <code>int</code> gets a line it cannot convert, it raises <code>ValueError</code>. The <code>try</code> statement is inside the loop, so one bad line does not stop the program.</p>
+<pre><code>line_number = 0
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> line <span class="wb-kw">in</span> score_file:
+        line_number = line_number + 1
+        <span class="wb-kw">try</span>:
+            score = <span class="wb-fn">int</span>(line.strip())
+        <span class="wb-kw">except</span> ValueError:
+            <span class="wb-fn">print</span>(f<span class="wb-str">"Line {line_number} is not a score"</span>)
+        <span class="wb-kw">else</span>:
+            <span class="wb-fn">print</span>(score)</code></pre>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+eighty
+76</pre>
+<p>Output:</p>
+<pre class="wb-output">82
+Line 2 is not a score
+76</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 1</div>
+<p><strong>Question 1.</strong> Predict the output. The third line of the file is blank.</p>
+<p class="wb-file-name"><code>counts.txt</code>:</p>
+<pre class="wb-output wb-file">5
+five
+
+7</pre>
+<pre><code>total = 0
+bad = 0
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"counts.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> count_file:
+    <span class="wb-kw">for</span> line <span class="wb-kw">in</span> count_file:
+        <span class="wb-kw">try</span>:
+            total = total + <span class="wb-fn">int</span>(line.strip())
+        <span class="wb-kw">except</span> ValueError:
+            bad = bad + 1
+<span class="wb-fn">print</span>(total, bad)</code></pre>
+<wb-table id="q1">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-the-cursor">The cursor</p>
+<h2 id="s2">2. The file cursor</h2>
+<p>The file cursor is the position of the next character to read. It starts at 0. In this example, <code>read(2)</code> reads 2 characters. Each read starts where the last one stopped.</p>
+<p>At the end of the file, <code>read</code> returns <code>''</code>. The method <code>tell()</code> gives the position. The call <code>seek(0)</code> goes back to the start.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    first_two = score_file.read(2)
+    <span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(first_two), score_file.tell())
+    <span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(score_file.read()))
+    <span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(score_file.read()))
+    score_file.seek(0)
+    <span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(score_file.readline()))</code></pre>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<p>Output:</p>
+<pre class="wb-output">'82' 2
+'\n91\n76\n'
+''
+'82\n'</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 2</div>
+<p><strong>Question 2.</strong> Predict the output.</p>
+<p class="wb-file-name"><code>letters.txt</code>:</p>
+<pre class="wb-output wb-file">abc
+def</pre>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"letters.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> letter_file:
+    <span class="wb-fn">print</span>(letter_file.read(2))
+    <span class="wb-fn">print</span>(letter_file.readline(), end=<span class="wb-str">""</span>)
+    <span class="wb-fn">print</span>(letter_file.tell())
+    letter_file.seek(0)
+    <span class="wb-fn">print</span>(letter_file.read(1))</code></pre>
+<wb-table id="q2">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+        <tr><td>3</td><td data-blank="b3"></td></tr>
+        <tr><td>4</td><td data-blank="b4"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s3">3. Using a file after the with block</h2>
+<p>The last line is outside the <code>with</code> block, so the file is closed when the line runs. This is a bug. Fix the indentation so that every read and write is inside the <code>with</code> block.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    first = score_file.readline()
+second = score_file.readline()</code></pre>
+<p>Output:</p>
+<pre class="wb-output">Traceback (most recent call last):
+  ...
+ValueError: I/O operation on closed file.</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 3</div>
+<p><strong>Question 3.</strong> Assume <code>names.txt</code> is in the working directory and the program can read it. The last line raises <code>ValueError: I/O operation on closed file.</code> Which change fixes the program?</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"names.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> name_file:
+    first = name_file.readline()
+second = name_file.readline()</code></pre>
+<ol type="A">
+  <li>Put the last line in a <code>try</code> block with <code>except ValueError</code>.</li>
+  <li>Indent the last line so that it is inside the <code>with</code> block.</li>
+  <li>Open the file with mode <code>"a"</code>.</li>
+  <li>Add <code>name_file.close()</code> before the last line.</li>
+</ol>
+<wb-table id="q3">
+  <table><tbody><tr><th>Answer</th><td data-blank="c"></td></tr></tbody></table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-file-errors">File errors</p>
+<h2 id="s4">4. FileNotFoundError</h2>
+<p>When <code>open</code> with mode <code>"r"</code> cannot find the file, it raises <code>FileNotFoundError</code>. Check the name and the working directory. Put the whole <code>with</code> statement inside the <code>try</code> block.</p>
+<pre><code><span class="wb-kw">try</span>:
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+        contents = score_file.read()
+<span class="wb-kw">except</span> FileNotFoundError:
+    <span class="wb-fn">print</span>(<span class="wb-str">"Could not find scores.txt."</span>)</code></pre>
+<p>Output when there is no <code>scores.txt</code>:</p>
+<pre class="wb-output">Could not find scores.txt.</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 4</div>
+<p><strong>Question 4.</strong> Mark each statement true or false.</p>
+<wb-table id="q4">
+  <table>
+    <thead><tr><th>Statement</th><th>True or False</th></tr></thead>
+    <tbody>
+        <tr><td><code>open("scores.txt", "r")</code> can raise <code>FileNotFoundError</code> if <code>scores.txt</code> is in another folder and absent from the working directory.</td><td data-blank="b1"></td></tr>
+        <tr><td><code>open("new.txt", "w")</code> raises <code>FileNotFoundError</code> if <code>new.txt</code> does not exist.</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s5">5. PermissionError</h2>
+<p>A file can exist even if the operating system does not let the program read or change it. Python raises <code>PermissionError</code> when the operating system denies access.</p>
+<p>The words <code>as error</code> give a name to the exception. Printing <code>error</code> shows the message from Python.</p>
+<pre><code><span class="wb-kw">try</span>:
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+        contents = score_file.read()
+<span class="wb-kw">except</span> PermissionError <span class="wb-kw">as</span> error:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Cannot read the file: {error}"</span>)</code></pre>
+<p>Output when the program may not read <code>scores.txt</code>:</p>
+<pre class="wb-output">Cannot read the file: [Errno 13] Permission denied: 'scores.txt'</pre>
+<h2 id="s6">6. FileExistsError</h2>
+<p>Mode <code>"x"</code> makes a new file. If the file exists, <code>open</code> raises <code>FileExistsError</code> and leaves the old file as it was. Mode <code>"w"</code> erases the old contents without a message.</p>
+<pre><code><span class="wb-kw">try</span>:
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"x"</span>) <span class="wb-kw">as</span> score_file:
+        score_file.write(<span class="wb-str">"82\n"</span>)
+<span class="wb-kw">except</span> FileExistsError:
+    <span class="wb-fn">print</span>(<span class="wb-str">"scores.txt already exists. It was not changed."</span>)</code></pre>
+<p>Output when <code>scores.txt</code> already exists:</p>
+<pre class="wb-output">scores.txt already exists. It was not changed.</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 5</div>
+<p><strong>Question 5.</strong> Which exception does Python raise in each situation?</p>
+<wb-table id="q5">
+  <table>
+    <thead><tr><th>Situation</th><th>Exception</th></tr></thead>
+    <tbody>
+        <tr><td><code>open("missing.txt", "r")</code> when <code>missing.txt</code> is absent.</td><td data-blank="b1"></td></tr>
+        <tr><td><code>open("scores.txt", "x")</code> when <code>scores.txt</code> exists.</td><td data-blank="b2"></td></tr>
+        <tr><td>The operating system does not let the program read the file.</td><td data-blank="b3"></td></tr>
+        <tr><td><code>int("eighty")</code></td><td data-blank="b4"></td></tr>
+        <tr><td><code>score_file.read()</code> after the <code>with</code> block ends.</td><td data-blank="b5"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s7">7. One try statement with a handler for each error</h2>
+<p>Python runs the first <code>except</code> block that matches the error. The <code>else</code> block runs only if the <code>try</code> block finishes without an exception. The <code>finally</code> block runs in both cases.</p>
+<pre><code><span class="wb-kw">try</span>:
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+        contents = score_file.read()
+<span class="wb-kw">except</span> FileNotFoundError:
+    <span class="wb-fn">print</span>(<span class="wb-str">"The score file does not exist."</span>)
+<span class="wb-kw">except</span> PermissionError <span class="wb-kw">as</span> error:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Cannot read the score file: {error}"</span>)
+<span class="wb-kw">else</span>:
+    <span class="wb-fn">print</span>(contents, end=<span class="wb-str">""</span>)
+<span class="wb-kw">finally</span>:
+    <span class="wb-fn">print</span>(<span class="wb-str">"Done."</span>)</code></pre>
+<p>Sample run, file found:</p>
+<pre class="wb-output">82
+91
+76
+Done.</pre>
+<p>Sample run, no file:</p>
+<pre class="wb-output">The score file does not exist.
+Done.</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 6</div>
+<p><strong>Question 6.</strong> Predict the output for each case. In case 1, the line in the file ends with a newline. In case 2, there is no <code>data.txt</code>.</p>
+<p class="wb-file-name"><code>data.txt</code>:</p>
+<pre class="wb-output wb-file">hello</pre>
+<pre><code><span class="wb-kw">try</span>:
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"data.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> data_file:
+        text = data_file.read()
+<span class="wb-kw">except</span> FileNotFoundError:
+    <span class="wb-fn">print</span>(<span class="wb-str">"missing"</span>)
+<span class="wb-kw">else</span>:
+    <span class="wb-fn">print</span>(<span class="wb-fn">len</span>(text))
+<span class="wb-kw">finally</span>:
+    <span class="wb-fn">print</span>(<span class="wb-str">"end"</span>)</code></pre>
+<wb-table id="q6">
+  <table>
+    <thead><tr><th>Line</th><th>Case 1</th><th>Case 2</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td><td data-blank="b2"></td></tr>
+        <tr><td>2</td><td data-blank="b3"></td><td data-blank="b4"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s8">8. Text files and binary files</h2>
+<p>Reading a text file returns a string. Reading a binary file in binary mode returns a value of type <code>bytes</code>. Use text files for the programs you write in this course.</p>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th></th><th>Text file</th><th>Binary file</th></tr></thead>
+  <tbody>
+    <tr><td>Examples</td><td><code>.txt</code>, <code>.py</code>, <code>.csv</code></td><td>pictures, sound, <code>.pdf</code></td></tr>
+    <tr><td>Mode</td><td><code>"r"</code>, <code>"w"</code>, <code>"a"</code></td><td><code>"rb"</code>, <code>"wb"</code>, <code>"ab"</code></td></tr>
+    <tr><td><code>read</code> returns</td><td><code>str</code></td><td><code>bytes</code></td></tr>
+    <tr><td>Lines</td><td>each line ends with <code>\n</code></td><td>no lines</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Use binary mode to open a binary file. The code reads the first four bytes of a picture.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"picture.png"</span>, <span class="wb-str">"rb"</span>) <span class="wb-kw">as</span> picture:
+    <span class="wb-fn">print</span>(picture.read(4))</code></pre>
+<p>Output:</p>
+<pre class="wb-output">b'\x89PNG'</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 7</div>
+<p><strong>Question 7.</strong> Assume the program can open <code>photo.jpg</code>. What is the type of <code>data</code>?</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"photo.jpg"</span>, <span class="wb-str">"rb"</span>) <span class="wb-kw">as</span> photo:
+    data = photo.read()</code></pre>
+<ol type="A">
+  <li><code>str</code></li>
+  <li><code>bytes</code></li>
+  <li><code>list</code></li>
+  <li><code>int</code></li>
+</ol>
+<wb-table id="q7">
+  <table><tbody><tr><th>Answer</th><td data-blank="c"></td></tr></tbody></table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-the-score-log">The score log</p>
+<h2 id="s9">9. The score log: a function and its caller</h2>
+<p>The function <code>append_score</code> adds a score, and <code>read_scores</code> returns the list of scores. Both functions let errors pass to the caller. Their bodies contain no <code>try</code>, <code>input</code> or <code>print</code>. The docstring for <code>read_scores</code> lists errors the caller can handle.</p>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">append_score</span>(path, score):
+    <span class="wb-str">"""Add score to the end of the file at path, one score on each line."""</span>
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(path, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> score_file:
+        score_file.write(f<span class="wb-str">"{score}\n"</span>)
+
+<span class="wb-kw">def</span> <span class="wb-fn">read_scores</span>(path):
+    <span class="wb-str">"""Return the list of scores in the file at path.</span>
+<span class="wb-str"></span>
+<span class="wb-str">    Raise FileNotFoundError if there is no file at path.</span>
+<span class="wb-str">    Raise ValueError if a line is not a whole number.</span>
+<span class="wb-str">    """</span>
+    scores = []
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(path, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+        <span class="wb-kw">for</span> line <span class="wb-kw">in</span> score_file:
+            scores.append(<span class="wb-fn">int</span>(line.strip()))
+    <span class="wb-kw">return</span> scores</code></pre>
+<p>When <code>main</code> runs, it calls <code>read_scores</code> inside the <code>try</code> block. If opening the file or converting a line raises an exception, the caller decides what to tell the user.</p>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">main</span>():
+    <span class="wb-kw">try</span>:
+        scores = read_scores(<span class="wb-str">"scores.txt"</span>)
+    <span class="wb-kw">except</span> FileNotFoundError:
+        <span class="wb-fn">print</span>(<span class="wb-str">"No saved scores yet."</span>)
+    <span class="wb-kw">except</span> PermissionError:
+        <span class="wb-fn">print</span>(<span class="wb-str">"Cannot read the score file."</span>)
+    <span class="wb-kw">except</span> ValueError <span class="wb-kw">as</span> error:
+        <span class="wb-fn">print</span>(f<span class="wb-str">"Bad score: {error}"</span>)
+    <span class="wb-kw">else</span>:
+        <span class="wb-fn">print</span>(f<span class="wb-str">"Saved scores: {scores}"</span>)
+    <span class="wb-kw">finally</span>:
+        <span class="wb-fn">print</span>(<span class="wb-str">"Done."</span>)</code></pre>
+<p>Output when there is no file:</p>
+<pre class="wb-output">No saved scores yet.
+Done.</pre>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<p>Output with these scores:</p>
+<pre class="wb-output">Saved scores: [82, 91, 76]
+Done.</pre>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+eighty
+76</pre>
+<p>Output with a bad line:</p>
+<pre class="wb-output">Bad score: invalid literal for int() with base 10: 'eighty'
+Done.</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 8</div>
+<p><strong>Question 8.</strong> The function <code>read_counts(path)</code> reads whole numbers the same way as <code>read_scores</code>. Fill in the gaps in its caller.</p>
+<pre><code><span class="wb-kw">try</span>:
+    counts = read_counts(<span class="wb-str">"counts.txt"</span>)
+<span class="wb-kw">except</span> ____(a)____:
+    <span class="wb-fn">print</span>(<span class="wb-str">"No file."</span>)
+<span class="wb-kw">except</span> ValueError <span class="wb-kw">as</span> ____(b)____:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Bad line: {error}"</span>)
+____(c)____:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Total: {sum(counts)}"</span>)</code></pre>
+<wb-table id="q8">
+  <table>
+    <thead><tr><th>Gap</th><th>Answer</th></tr></thead>
+    <tbody>
+        <tr><td>(a)</td><td data-blank="b1"></td></tr>
+        <tr><td>(b)</td><td data-blank="b2"></td></tr>
+        <tr><td>(c)</td><td data-blank="b3"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="review" data-toc-title="Review" data-toc-group>Review</h2>
+<h3>Common file mistakes and their fixes</h3>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Mistake</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>You forget to close the file.</td><td>Use a <code>with</code> statement.</td></tr>
+    <tr><td>You open with <code>"w"</code>, and the old data is erased.</td><td>Use <code>"a"</code> to add, or <code>"x"</code> to make a new file.</td></tr>
+    <tr><td>You write a number: <code>write(82)</code>.</td><td>Write a string: <code>write(f"{score}\n")</code>.</td></tr>
+    <tr><td>All the values are on one line.</td><td>Write <code>\n</code> after each value.</td></tr>
+    <tr><td>You do arithmetic with a line.</td><td>Use <code>int(line.strip())</code> first.</td></tr>
+    <tr><td>You read after the <code>with</code> block.</td><td>Indent every read inside the block.</td></tr>
+    <tr><td>A second <code>read()</code> returns <code>''</code>.</td><td>Use <code>seek(0)</code>, or open the file again.</td></tr>
+    <tr><td><code>FileNotFoundError</code> for a file that exists.</td><td>Check the name and the working directory.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>File errors</h3>
+<pre><code><span class="wb-kw">try</span>:
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+        contents = score_file.read()
+<span class="wb-kw">except</span> FileNotFoundError:
+    <span class="wb-fn">print</span>(<span class="wb-str">"The file does not exist."</span>)
+<span class="wb-kw">except</span> PermissionError <span class="wb-kw">as</span> error:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Cannot read the file: {error}"</span>)
+<span class="wb-kw">else</span>:
+    <span class="wb-fn">print</span>(contents, end=<span class="wb-str">""</span>)
+<span class="wb-kw">finally</span>:
+    <span class="wb-fn">print</span>(<span class="wb-str">"Done."</span>)</code></pre>
+<p><strong>Which error?</strong></p>
+<ul>
+  <li><code>FileNotFoundError</code> occurs in mode <code>"r"</code> when Python cannot find the file.</li>
+  <li><code>PermissionError</code> occurs when the program may not use the file.</li>
+  <li><code>FileExistsError</code> occurs in mode <code>"x"</code> when the file exists.</li>
+  <li><code>ValueError</code> occurs when <code>int</code> gets a bad line. Use <code>try</code> inside the loop to skip it.</li>
+</ul>
+<p>Put the whole <code>with</code> statement in the <code>try</code> block.</p>
+<h3>The function and the caller</h3>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">read_scores</span>(path):
+    <span class="wb-str">"""Return the list of scores in the file.</span>
+<span class="wb-str"></span>
+<span class="wb-str">    Raise FileNotFoundError if there is no file.</span>
+<span class="wb-str">    Raise ValueError if a line is not a number.</span>
+<span class="wb-str">    """</span>
+    scores = []
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(path, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+        <span class="wb-kw">for</span> line <span class="wb-kw">in</span> score_file:
+            scores.append(<span class="wb-fn">int</span>(line.strip()))
+    <span class="wb-kw">return</span> scores
+<span class="wb-kw">try</span>:
+    scores = read_scores(<span class="wb-str">"scores.txt"</span>)
+<span class="wb-kw">except</span> FileNotFoundError:
+    <span class="wb-fn">print</span>(<span class="wb-str">"No saved scores yet."</span>)
+<span class="wb-kw">except</span> ValueError <span class="wb-kw">as</span> error:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Bad score: {error}"</span>)
+<span class="wb-kw">else</span>:
+    <span class="wb-fn">print</span>(f<span class="wb-str">"Saved scores: {scores}"</span>)</code></pre>
+<p><strong>The function</strong></p>
+<ul>
+  <li>Opens the file, reads it and converts each line.</li>
+  <li>Has no <code>try</code>, <code>input</code> or <code>print</code>.</li>
+  <li>Lists the errors in the docstring.</li>
+</ul>
+<p><strong>The caller</strong></p>
+<ul>
+  <li>Calls the function inside the <code>try</code> block.</li>
+  <li>Has one <code>except</code> block for each error it handles.</li>
+  <li>Uses the result in the <code>else</code> block.</li>
+</ul>
+<h2 id="coding-practice" data-toc-group>Coding Practice</h2>
+<p>Write and run these programs in your own IDE. They make and read files on your computer.</p>
+<h3>1. What happens when a file is missing</h3>
+<p>Before the first run, check that there is no <code>missing.txt</code> in the working directory.</p>
+<p>Write <code>main()</code>. It takes no arguments and returns <code>None</code>. In a <code>try</code> block, open <code>missing.txt</code> with mode <code>"r"</code> and print its contents with <code>print(in_file.read(), end="")</code>. Handle <code>FileNotFoundError</code> by printing <code>missing.txt was not found.</code> Other file errors can pass to the caller.</p>
+<p>After the <code>try</code> statement, open the file with mode <code>"w"</code> and write <code>made\n</code>. Then print <code>missing.txt was made.</code></p>
+<p class="wb-file-name"><code>missing.txt</code>:</p>
+<pre class="wb-output wb-file">made</pre>
+<p>Output on the first run:</p>
+<pre class="wb-output">missing.txt was not found.
+missing.txt was made.</pre>
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>Open each file with <code>with</code>. Put the whole <code>with</code> statement for reading inside the <code>try</code> block.</li>
+  <li>State what <code>main</code> returns and which errors can pass to the caller in its docstring.</li>
+  <li>Call <code>main()</code> on the last line.</li>
+</ul>
+</div>
+
+<div class="wb-block">
+  <div class="wb-block-title">Model answer</div>
+  <details class="wb-answer">
+    <summary>Show the model answer</summary>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">main</span>():
+    <span class="wb-str">"""Read and make missing.txt. Return None.</span>
+<span class="wb-str"></span>
+<span class="wb-str">    Handle FileNotFoundError on the read. Other file errors can pass</span>
+<span class="wb-str">    to the caller.</span>
+<span class="wb-str">    """</span>
+    <span class="wb-kw">try</span>:
+        <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"missing.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> in_file:
+            <span class="wb-fn">print</span>(in_file.read(), end=<span class="wb-str">""</span>)
+    <span class="wb-kw">except</span> FileNotFoundError:
+        <span class="wb-fn">print</span>(<span class="wb-str">"missing.txt was not found."</span>)
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"missing.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> out_file:
+        out_file.write(<span class="wb-str">"made\n"</span>)
+    <span class="wb-fn">print</span>(<span class="wb-str">"missing.txt was made."</span>)
+
+
+main()</code></pre>
+  </details>
+</div>
+<p><strong>(a)</strong> What does the second run print, and why?</p>
+<wb-short id="p1a"></wb-short>
+<p><strong>(b)</strong> What does mode <code>"w"</code> do when the file does not exist?</p>
+<wb-short id="p1b"></wb-short>
+<h3>2. A safe total with a test plan</h3>
+<p><strong>(a)</strong> Write <code>read_counts(path)</code>. It takes a path and returns a list of the whole numbers in the file, one from each line. Let <code>FileNotFoundError</code> pass to the caller if the file is missing. Let <code>ValueError</code> pass to the caller if a line is not a whole number.</p>
+<p>Write <code>main()</code>. It takes no arguments and returns <code>None</code>. Call <code>read_counts("counts.txt")</code> in a <code>try</code> block.</p>
+<ul>
+  <li>For <code>FileNotFoundError</code>, print <code>counts.txt was not found.</code></li>
+  <li>For <code>ValueError</code>, use <code>as error</code>. Print <code>Bad line:</code> followed by a space and the exception message.</li>
+  <li>In the <code>else</code> block, print <code>Total:</code> followed by a space and the sum.</li>
+  <li>Other file errors can pass to the caller.</li>
+</ul>
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>Open the file with <code>with</code>.</li>
+  <li>Name each exception you handle. Use no bare <code>except</code>.</li>
+  <li>Use no <code>try</code>, <code>input</code> or <code>print</code> in <code>read_counts</code>.</li>
+  <li>State each return value and the errors that can pass to the caller in the docstrings.</li>
+  <li>Call <code>main()</code> on the last line.</li>
+</ul>
+</div>
+
+<div class="wb-block">
+  <div class="wb-block-title">Model answer</div>
+  <details class="wb-answer">
+    <summary>Show the model answer</summary>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">read_counts</span>(path):
+    <span class="wb-str">"""Return the list of whole numbers in the file at path.</span>
+<span class="wb-str"></span>
+<span class="wb-str">    Raise FileNotFoundError if there is no file at path.</span>
+<span class="wb-str">    Raise ValueError if a line is not a whole number.</span>
+<span class="wb-str">    Other file errors, such as PermissionError, can pass to the caller.</span>
+<span class="wb-str">    """</span>
+    counts = []
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(path, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> count_file:
+        <span class="wb-kw">for</span> line <span class="wb-kw">in</span> count_file:
+            counts.append(<span class="wb-fn">int</span>(line.strip()))
+    <span class="wb-kw">return</span> counts
+
+
+<span class="wb-kw">def</span> <span class="wb-fn">main</span>():
+    <span class="wb-str">"""Print the total or an error message. Return None.</span>
+<span class="wb-str"></span>
+<span class="wb-str">    Handle FileNotFoundError and ValueError. Other file errors can pass</span>
+<span class="wb-str">    to the caller.</span>
+<span class="wb-str">    """</span>
+    <span class="wb-kw">try</span>:
+        counts = read_counts(<span class="wb-str">"counts.txt"</span>)
+    <span class="wb-kw">except</span> FileNotFoundError:
+        <span class="wb-fn">print</span>(<span class="wb-str">"counts.txt was not found."</span>)
+    <span class="wb-kw">except</span> ValueError <span class="wb-kw">as</span> error:
+        <span class="wb-fn">print</span>(f<span class="wb-str">"Bad line: {error}"</span>)
+    <span class="wb-kw">else</span>:
+        <span class="wb-fn">print</span>(f<span class="wb-str">"Total: {sum(counts)}"</span>)
+
+
+main()</code></pre>
+  </details>
+</div>
+<p><strong>(b)</strong> Fill in the test plan. Then run the program for each row and compare its output with your prediction.</p>
+<wb-table id="p2-plan">
+  <table>
+    <thead><tr><th>Test</th><th>Contents of <code>counts.txt</code></th><th>Expected output</th></tr></thead>
+    <tbody>
+        <tr><td>No file</td><td>No file</td><td data-blank="b1"></td></tr>
+        <tr><td>A file with 4, 5 and 6</td><td><code>4<br>5<br>6</code></td><td data-blank="b2"></td></tr>
+        <tr><td>A file with 4, four and 6</td><td><code>4<br>four<br>6</code></td><td data-blank="b3"></td></tr>
+        <tr><td>An empty file</td><td></td><td data-blank="b4"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+
+<hr>
+<p class="wb-meta">End of Lecture 33 Workbook.</p>
+</main>
+</body>
+</html>

@@ -189,6 +189,10 @@ pre {
 }
 pre code { background: none; padding: 0; font-size: inherit; }
 pre.wb-output { border-style: dashed; border-color: var(--rule); white-space: pre-wrap; }
+/* A text file's contents (the PDF's green file box): a file name line, then the lines of the file. */
+p.wb-file-name { margin: 0.8rem 0 0.2rem; font-family: var(--font-sans); font-size: 0.9rem; }
+p.wb-file-name + pre.wb-file { margin-top: 0; }
+pre.wb-file { border-style: solid; border-color: var(--good); background: var(--good-wash); }
 pre.wb-shell .wb-prompt { color: var(--ink-quiet); user-select: none; }
 pre.wb-shell .wb-typed { font-weight: 700; }
 pre.wb-error, .wb-error-text { color: var(--bad-ink); }

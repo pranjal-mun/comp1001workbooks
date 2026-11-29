@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COMP 1001 – Lecture 32 Workbook</title>
+  <link rel="icon" href="../../runtime/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../runtime/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="stylesheet" href="../../runtime/workbook.css">
+  <script type="module">
+    import { initWorkbook } from "../../runtime/workbook.js";
+    initWorkbook({ id: "lecture-32", specs: "./exercises.json" });
+  </script>
+</head>
+<body>
+<main>
+
+<div class="wb-title-block">
+  <div>
+    <div class="wb-course">COMP 1001: Introduction to Programming</div>
+    <h1>Lecture 32 Workbook</h1>
+    <div class="wb-subtitle">Reading and writing text files</div>
+    <p class="wb-meta">Pranjal Patra<br>Department of Computer Science, Memorial University of Newfoundland</p>
+  </div>
+  <img src="../../runtime/img/mun-logo.svg" alt="Memorial University of Newfoundland">
+</div>
+
+<section class="wb-outcomes">
+  <h2 id="outcomes" data-toc-title="Learning outcomes">Learning outcomes</h2>
+  <p>This lecture saves data in files so that the data stays after the program ends. Write and run the Coding Practice programs in your own IDE.</p>
+  <p>Reading: §7.1</p>
+  <ul>
+    <li>Explain what a file is, and give a relative path and an absolute path.</li>
+    <li>Choose the mode <code>"r"</code>, <code>"w"</code>, <code>"a"</code> or <code>"x"</code> for a task.</li>
+    <li>Open a file with a <code>with</code> statement, so that Python closes it.</li>
+    <li>Write strings and newlines to a text file, and predict its contents.</li>
+    <li>Read a text file with <code>read</code>, <code>readline</code>, <code>readlines</code> and a <code>for</code> loop, and convert each line to a number.</li>
+  </ul>
+  <p class="wb-meta">Exercises award XP when you get them right; XP can be spent to reveal a model answer.</p>
+</section>
+<hr>
+<p class="wb-part" id="part-files">Files</p>
+<h2 id="s1">1. Files and paths</h2>
+<p>Consider the list in this program. It is in memory only while the program runs.</p>
+<pre><code>scores = [82, 91, 76]
+<span class="wb-fn">print</span>(scores)</code></pre>
+<p>A <strong>file</strong> is data that the operating system keeps on the disk. A file stays after the program ends. The next run can read the data again. Two programs can share data through a file. In this lecture, we save scores in <code>scores.txt</code>, add a score, and read the scores back.</p>
+<p>A <strong>path</strong> tells Python where the file is.</p>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Path</th><th>Kind</th><th>Where Python looks</th></tr></thead>
+  <tbody>
+    <tr><td><code>scores.txt</code></td><td>relative</td><td>in the working directory</td></tr>
+    <tr><td><code>data/scores.txt</code></td><td>relative</td><td>in the folder <code>data</code> in the working directory</td></tr>
+    <tr><td><code>/Users/student/scores.txt</code></td><td>absolute</td><td>at this full location</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A <strong>relative path</strong> starts from the <strong>working directory</strong>, the folder where the program runs. Your IDE sets it. This can be a different folder from the one that holds your <code>.py</code> file.</p>
+<p>An <strong>absolute path</strong> starts from the top of the disk. The same location may be absent on another computer. In this course, put the file in the same folder as your program and use a relative path.</p>
+<h3>Finding a file in your IDE</h3>
+<p>Run this program in your IDE. The next sections explain each line.</p>
+<pre><code>scores = [82, 91, 76]
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> score <span class="wb-kw">in</span> scores:
+        score_file.write(f<span class="wb-str">"{score}\n"</span>)
+<span class="wb-fn">print</span>(<span class="wb-str">"Saved."</span>)</code></pre>
+<p>Find <code>scores.txt</code> on your computer. Which folder is it in?</p>
+<wb-short id="s1-ide1"></wb-short>
+<p>Open <code>scores.txt</code> in a text editor. What does it hold?</p>
+<wb-short id="s1-ide2"></wb-short>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 1</div>
+<p><strong>Question 1.</strong> A program is saved in <code>/Users/student/comp1001</code>. The IDE runs it with <code>/Users/student</code> as the working directory. The program calls <code>open("scores.txt", "w")</code>. Where does Python make the file?</p>
+<ol type="A">
+  <li><code>/Users/student/comp1001/scores.txt</code></li>
+  <li><code>/Users/student/scores.txt</code></li>
+  <li>At the top of the disk, at <code>/scores.txt</code>.</li>
+  <li>Python stops with an error.</li>
+</ol>
+<wb-table id="q1">
+  <table><tbody><tr><th>Answer</th><td data-blank="c"></td></tr></tbody></table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-opening-a-file">Opening a file</p>
+<h2 id="s2">2. Opening and closing a file</h2>
+<p><code>open(path, mode)</code> connects the program to the file. It returns a <strong>file object</strong>. You read and write with the methods of the file object.</p>
+<pre><code>score_file = <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>)
+<span class="wb-fn">print</span>(score_file)
+score_file.close()</code></pre>
+<p>Output:</p>
+<pre class="wb-output">&lt;_io.TextIOWrapper name='scores.txt' mode='r' encoding='utf-8'&gt;</pre>
+<p><code>close</code> ends the connection and makes sure Python writes all the text to the disk. If you leave a file open after writing, some of the text can be lost.</p>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 2</div>
+<p><strong>Question 2.</strong> Mark each statement true or false.</p>
+<wb-table id="q2">
+  <table>
+    <thead><tr><th>Statement</th><th>True or False</th></tr></thead>
+    <tbody>
+        <tr><td><code>open</code> returns the text in the file.</td><td data-blank="b1"></td></tr>
+        <tr><td>If a program writes to a file and leaves it open, some of the text can be lost.</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s3">3. File modes</h2>
+<p>The mode tells Python what you will do with the file.</p>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Mode</th><th>Use it to</th><th>If the file…</th></tr></thead>
+  <tbody>
+    <tr><td><code>"r"</code></td><td>read the file</td><td>does not exist: error</td></tr>
+    <tr><td><code>"w"</code></td><td>write a new file</td><td>exists: Python <strong>erases</strong> it first</td></tr>
+    <tr><td></td><td></td><td>does not exist: Python makes it</td></tr>
+    <tr><td><code>"a"</code></td><td>add to the end of the file</td><td>exists: the old text stays</td></tr>
+    <tr><td></td><td></td><td>does not exist: Python makes it</td></tr>
+    <tr><td><code>"x"</code></td><td>make a new file only</td><td>exists: error</td></tr>
+  </tbody>
+</table>
+</div>
+<p><code>"r"</code> is the default. The call <code>open("scores.txt")</code> opens the file to read. Choose the mode before you write the code. If you open a file with <code>"w"</code> by mistake, Python erases the old text.</p>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 3</div>
+<p><strong>Question 3.</strong> Give the mode for each task.</p>
+<wb-table id="q3">
+  <table>
+    <thead><tr><th>Task</th><th>Mode</th></tr></thead>
+    <tbody>
+        <tr><td>Read the scores in the file</td><td data-blank="b1"></td></tr>
+        <tr><td>Add one new score to the end of the file</td><td data-blank="b2"></td></tr>
+        <tr><td>Make a new report and replace any old report</td><td data-blank="b3"></td></tr>
+        <tr><td>Make a new file, but never replace a file that exists</td><td data-blank="b4"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s4">4. The with statement</h2>
+<p>This code calls <code>close</code> after it writes a score.</p>
+<pre><code>score_file = <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"a"</span>)
+score_file.write(<span class="wb-str">"91\n"</span>)
+score_file.close()</code></pre>
+<p>The next code uses a <code>with</code> statement. It opens the file and names the file object <code>score_file</code>.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.write(<span class="wb-str">"91\n"</span>)
+<span class="wb-fn">print</span>(<span class="wb-str">"The file is closed."</span>)</code></pre>
+<p>The file is open in the indented block. Python closes the file when the block ends, even if an exception stops the block. In the first example, an exception can skip the call to <code>close</code>. In this course, always use <code>with</code>.</p>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 4</div>
+<p><strong>Question 4.</strong> When does Python close the file?</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"notes.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> note_file:  <span class="wb-cmt"># line 1</span>
+    note_file.write(<span class="wb-str">"one\n"</span>)                <span class="wb-cmt"># line 2</span>
+    note_file.write(<span class="wb-str">"two\n"</span>)                <span class="wb-cmt"># line 3</span>
+<span class="wb-fn">print</span>(<span class="wb-str">"Saved."</span>)                             <span class="wb-cmt"># line 4</span></code></pre>
+<ol type="A">
+  <li>After line 1.</li>
+  <li>After line 2.</li>
+  <li>After line 3, before line 4.</li>
+  <li>When the program ends.</li>
+</ol>
+<wb-table id="q4">
+  <table><tbody><tr><th>Answer</th><td data-blank="c"></td></tr></tbody></table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-writing">Writing</p>
+<h2 id="s5">5. Writing strings and newlines</h2>
+<p><code>write</code> takes one string. It writes the string exactly as it is. A text file holds text, so change a number to a string before you write it.</p>
+<pre><code>score = 82
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.write(<span class="wb-fn">str</span>(score))</code></pre>
+<p>If you pass <code>score</code> directly to <code>write</code>, Python reports this error.</p>
+<pre class="wb-output">TypeError: write() argument must be str, not int</pre>
+<p><code>write</code> does not add a newline. In the following code, the f-string ends with <code>\n</code>, so each score is on its own line.</p>
+<pre><code>scores = [82, 91, 76]
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> score <span class="wb-kw">in</span> scores:
+        score_file.write(f<span class="wb-str">"{score}\n"</span>)</code></pre>
+<p>With <code>f"{score}\n"</code></p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<p>With <code>str(score)</code></p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">829176</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 5</div>
+<p><strong>Question 5.</strong> What does <code>out.txt</code> hold after this code runs?</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"out.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> out_file:
+    <span class="wb-kw">for</span> n <span class="wb-kw">in</span> <span class="wb-fn">range</span>(1, 4):
+        out_file.write(<span class="wb-fn">str</span>(n * 10))
+    out_file.write(<span class="wb-str">"\n"</span>)
+    out_file.write(<span class="wb-str">"end\n"</span>)</code></pre>
+<wb-table id="q5">
+  <table>
+    <thead><tr><th>Line</th><th>File contents</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s6">6. Replacing a file or adding to it</h2>
+<p>Before each program runs, the file holds these scores.</p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.write(<span class="wb-str">"88\n"</span>)</code></pre>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">88</pre>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.write(<span class="wb-str">"88\n"</span>)</code></pre>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76
+88</pre>
+<p><code>"w"</code> erases the old scores when the file opens, before <code>write</code> runs. Use <code>"a"</code> when each run adds new data.</p>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 6</div>
+<p><strong>Question 6.</strong> Consider this file before the three programs run.</p>
+<p class="wb-file-name"><code>log.txt</code>:</p>
+<pre class="wb-output wb-file">a
+b</pre>
+<p>The programs run in the order shown. What does <code>log.txt</code> hold after the third program?</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"log.txt"</span>, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> log_file:
+    log_file.write(<span class="wb-str">"c\n"</span>)</code></pre>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"log.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> log_file:
+    log_file.write(<span class="wb-str">"d\n"</span>)</code></pre>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"log.txt"</span>, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> log_file:
+    log_file.write(<span class="wb-str">"e\n"</span>)</code></pre>
+<wb-table id="q6">
+  <table>
+    <thead><tr><th>Line</th><th>File contents</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s7">7. Writing a list of strings</h2>
+<p><code>writelines</code> writes a list of strings. It does not add newlines. To put each string on its own line, end each string with <code>\n</code>.</p>
+<pre><code>lines = [<span class="wb-str">"82\n"</span>, <span class="wb-str">"91\n"</span>, <span class="wb-str">"76\n"</span>]
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.writelines(lines)</code></pre>
+<p>With newlines in the strings</p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<p>With <code>["82", "91", "76"]</code></p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">829176</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 7</div>
+<p><strong>Question 7.</strong> What does <code>words.txt</code> hold?</p>
+<pre><code>words = [<span class="wb-str">"red"</span>, <span class="wb-str">"green"</span>, <span class="wb-str">"blue"</span>]
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"words.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> word_file:
+    word_file.writelines(words)</code></pre>
+<ol type="A">
+  <li><code>red</code>, <code>green</code> and <code>blue</code> on three lines.</li>
+  <li><code>redgreenblue</code> on one line.</li>
+  <li><code>['red', 'green', 'blue']</code></li>
+  <li>Nothing, because Python raises a <code>TypeError</code>.</li>
+</ol>
+<wb-table id="q7">
+  <table><tbody><tr><th>Answer</th><td data-blank="c"></td></tr></tbody></table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-reading">Reading</p>
+<h2 id="s8">8. Reading the whole file, one line, or a list of lines</h2>
+<p>The reading examples use this file.</p>
+<p class="wb-file-name"><code>scores.txt</code>:</p>
+<pre class="wb-output wb-file">82
+91
+76</pre>
+<p><code>read</code> returns the whole file as one string. The string includes the newline characters. <code>repr</code> shows them as <code>\n</code>.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    contents = score_file.read()
+<span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(contents))
+<span class="wb-fn">print</span>(contents)</code></pre>
+<p>Output:</p>
+<pre class="wb-output">'82\n91\n76\n'
+82
+91
+76</pre>
+<p><code>read</code> is convenient for a small file. A very large file can use too much memory.</p>
+<p>Each call to <code>readline</code> returns the next line. If the line ends with a newline, the returned string includes it. At the end of the file, it returns the empty string <code>''</code>.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>) <span class="wb-kw">as</span> score_file:
+    first = score_file.readline()
+    second = score_file.readline()
+<span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(first), <span class="wb-fn">repr</span>(second))</code></pre>
+<p>Output:</p>
+<pre class="wb-output">'82\n' '91\n'</pre>
+<p><code>readlines</code> returns a list with one string for each line.</p>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>) <span class="wb-kw">as</span> score_file:
+    lines = score_file.readlines()
+<span class="wb-fn">print</span>(lines)</code></pre>
+<p>Output:</p>
+<pre class="wb-output">['82\n', '91\n', '76\n']</pre>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 8</div>
+<p><strong>Question 8.</strong> Predict the output. The program reads this file.</p>
+<p class="wb-file-name"><code>colors.txt</code>:</p>
+<pre class="wb-output wb-file">red
+green
+blue</pre>
+<pre><code><span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"colors.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> color_file:
+    first = color_file.readline()
+    rest = color_file.readlines()
+<span class="wb-fn">print</span>(<span class="wb-fn">repr</span>(first))
+<span class="wb-fn">print</span>(rest)
+<span class="wb-fn">print</span>(<span class="wb-fn">len</span>(rest))</code></pre>
+<wb-table id="q8">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+        <tr><td>3</td><td data-blank="b3"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s9">9. Reading a file with a for loop</h2>
+<p><code>for line in score_file</code> gives one line of the file in each pass. The loop keeps only one line in memory. Use it for most files.</p>
+<pre><code>total = 0
+count = 0
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> line <span class="wb-kw">in</span> score_file:
+        score = <span class="wb-fn">int</span>(line.strip())
+        total = total + score
+        count = count + 1
+<span class="wb-fn">print</span>(f<span class="wb-str">"{count} scores, average {total / count}"</span>)</code></pre>
+<p>Output:</p>
+<pre class="wb-output">3 scores, average 83.0</pre>
+<p>Each line read from a text file is a string. Here <code>line.strip()</code> removes the newline and <code>int</code> changes the remaining text to a whole number. Convert the text before you do arithmetic.</p>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 9</div>
+<p><strong>Question 9.</strong> Fill in the gaps so the program prints <code>12</code>. The program reads this file.</p>
+<p class="wb-file-name"><code>counts.txt</code>:</p>
+<pre class="wb-output wb-file">3
+4
+5</pre>
+<pre><code>total = 0
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"counts.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> count_file:
+    <span class="wb-kw">for</span> ____(a)____ <span class="wb-kw">in</span> count_file:
+        total = total + ____(b)____(line.____(c)____())
+<span class="wb-fn">print</span>(total)</code></pre>
+<wb-table id="q9">
+  <table>
+    <thead><tr><th>Gap</th><th>Answer</th></tr></thead>
+    <tbody>
+        <tr><td>(a)</td><td data-blank="b1"></td></tr>
+        <tr><td>(b)</td><td data-blank="b2"></td></tr>
+        <tr><td>(c)</td><td data-blank="b3"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="review" data-toc-title="Review" data-toc-group>Review</h2>
+<p><strong>Writing a text file</strong></p>
+<pre><code>scores = [82, 91, 76]
+
+<span class="wb-cmt"># Make a new file, or replace the old one.</span>
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> score <span class="wb-kw">in</span> scores:
+        score_file.write(f<span class="wb-str">"{score}\n"</span>)
+
+<span class="wb-cmt"># Add one score to the end.</span>
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"a"</span>) <span class="wb-kw">as</span> score_file:
+    score_file.write(<span class="wb-str">"88\n"</span>)</code></pre>
+<ul>
+  <li>Use <code>with open(path, mode) as name:</code>.</li>
+  <li><code>"w"</code> erases the file first.</li>
+  <li><code>"a"</code> adds to the end.</li>
+  <li><code>"x"</code> makes a new file only.</li>
+  <li><code>write</code> takes one string. Use <code>str</code> or an f-string for a number.</li>
+  <li><code>write</code> and <code>writelines</code> do not add <code>\n</code>. Add it yourself.</li>
+  <li>A relative path starts in the working directory.</li>
+</ul>
+<p><strong>Reading a text file</strong></p>
+<pre><code>scores = []
+<span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"scores.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> score_file:
+    <span class="wb-kw">for</span> line <span class="wb-kw">in</span> score_file:
+        scores.append(<span class="wb-fn">int</span>(line.strip()))
+<span class="wb-fn">print</span>(scores)</code></pre>
+<p>Output:</p>
+<pre class="wb-output">[82, 91, 76, 88]</pre>
+<ul>
+  <li><code>read()</code> returns the whole file as one string.</li>
+  <li><code>readline()</code> returns the next line or the empty string <code>''</code> at the end.</li>
+  <li><code>readlines()</code> returns a list of the lines.</li>
+  <li><code>for line in file</code> reads one line in each pass. Use this for most files.</li>
+  <li>In this file, each line is a string that ends with <code>\n</code>. Use <code>strip</code>, then convert.</li>
+</ul>
+<h2 id="coding-practice" data-toc-group>Coding Practice</h2>
+<p>Write and run these programs in your IDE. They make and read files on your computer.</p>
+<h3>1. Write a file, then read it back</h3>
+<p>Write <code>main()</code>. It takes no arguments and returns <code>None</code>. It writes the line shown below to <code>hello.txt</code> and closes the file. It opens the same file again, reads the whole file into a variable, and prints the text.</p>
+<p class="wb-file-name"><code>hello.txt</code>:</p>
+<pre class="wb-output wb-file">Hello, World!</pre>
+<p>Output:</p>
+<pre class="wb-output">Hello, World!</pre>
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>Use one <code>with</code> statement with mode <code>"w"</code> to open the file for writing.</li>
+  <li>Use a second <code>with</code> statement with mode <code>"r"</code>. Call <code>read</code> to read the whole file.</li>
+  <li>Write a docstring for <code>main</code>. Call <code>main()</code> on the last line.</li>
+</ul>
+</div>
+
+<div class="wb-block">
+  <div class="wb-block-title">Model answer</div>
+  <details class="wb-answer">
+    <summary>Show the model answer</summary>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">main</span>():
+    <span class="wb-str">"""Write a greeting to hello.txt, then read and print it."""</span>
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"hello.txt"</span>, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> hello_file:
+        hello_file.write(<span class="wb-str">"Hello, World!\n"</span>)
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(<span class="wb-str">"hello.txt"</span>, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> hello_file:
+        contents = hello_file.read()
+    <span class="wb-fn">print</span>(contents, end=<span class="wb-str">""</span>)
+
+
+main()</code></pre>
+  </details>
+</div>
+<p><strong>(a)</strong> What does <code>hello.txt</code> hold after two runs of your program? Explain why.</p>
+<wb-short id="p1a"></wb-short>
+<p><strong>(b)</strong> Start with an empty file. What would it hold after two runs if you used <code>"a"</code> for writing?</p>
+<wb-short id="p1b"></wb-short>
+<h3>2. Number the lines of a file</h3>
+<p>In your IDE, make <code>input.txt</code> with the four lines shown below.</p>
+<p>Write <code>number_lines(in_path, out_path)</code>. It takes two paths and reads the file at <code>in_path</code> one line at a time. It writes each line to the file at <code>out_path</code>. Put the line number, a colon and a space before each line. Start numbering at 1. Return the number of lines written.</p>
+<p>Write <code>main()</code>. It takes no arguments and returns <code>None</code>. It calls <code>number_lines("input.txt", "output.txt")</code> and prints the count followed by a space and the words <code>lines written.</code></p>
+<p class="wb-file-name"><code>input.txt</code>:</p>
+<pre class="wb-output wb-file">apple
+banana
+cherry
+date</pre>
+<p class="wb-file-name"><code>output.txt</code>:</p>
+<pre class="wb-output wb-file">1: apple
+2: banana
+3: cherry
+4: date</pre>
+<p>Output:</p>
+<pre class="wb-output">4 lines written.</pre>
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>Open each file with <code>with</code>. Open the output file with mode <code>"w"</code>.</li>
+  <li>Read the input file with a <code>for</code> loop. Count with a variable.</li>
+  <li>Use <code>line.strip()</code> and write <code>\n</code> after each line.</li>
+  <li>Use no <code>input</code> or <code>print</code> in <code>number_lines</code>.</li>
+  <li>Write a docstring for each function. Call <code>main()</code> on the last line.</li>
+</ul>
+</div>
+
+<div class="wb-block">
+  <div class="wb-block-title">Model answer</div>
+  <details class="wb-answer">
+    <summary>Show the model answer</summary>
+<pre><code><span class="wb-kw">def</span> <span class="wb-fn">number_lines</span>(in_path, out_path):
+    <span class="wb-str">"""Write numbered lines to out_path and return the line count."""</span>
+    count = 0
+    <span class="wb-kw">with</span> <span class="wb-fn">open</span>(in_path, <span class="wb-str">"r"</span>) <span class="wb-kw">as</span> in_file:
+        <span class="wb-kw">with</span> <span class="wb-fn">open</span>(out_path, <span class="wb-str">"w"</span>) <span class="wb-kw">as</span> out_file:
+            <span class="wb-kw">for</span> line <span class="wb-kw">in</span> in_file:
+                count = count + 1
+                out_file.write(f<span class="wb-str">"{count}: {line.strip()}\n"</span>)
+    <span class="wb-kw">return</span> count
+
+
+<span class="wb-kw">def</span> <span class="wb-fn">main</span>():
+    <span class="wb-str">"""Number the lines in input.txt and print the line count."""</span>
+    count = number_lines(<span class="wb-str">"input.txt"</span>, <span class="wb-str">"output.txt"</span>)
+    <span class="wb-fn">print</span>(f<span class="wb-str">"{count} lines written."</span>)
+
+
+main()</code></pre>
+  </details>
+</div>
+
+<hr>
+<p class="wb-meta">End of Lecture 32 Workbook.</p>
+</main>
+</body>
+</html>

@@ -61,8 +61,8 @@ export const LECTURES = [
   { n: 29, unit: 8, date: "2026-11-23", title: "Exceptions: what they are; <code>try</code> / <code>except</code>", built: true, bosses: true },
   { n: 30, unit: 8, date: "2026-11-25", title: "<code>raise</code>, <code>else</code>, <code>finally</code>; reading tracebacks", built: true, bosses: true },
   { n: 31, unit: 8, date: "2026-11-27", title: "Input validation and robust programs", built: true, bosses: true },
-  { n: 32, unit: 8, date: "2026-11-30", title: "Reading and writing text files", built: false },
-  { n: 33, unit: 8, date: "2026-12-02", title: "Processing text; files that fail safely", built: false },
+  { n: 32, unit: 8, date: "2026-11-30", title: "Reading and writing text files", built: true },
+  { n: 33, unit: 8, date: "2026-12-02", title: "Handling file errors", built: true },
   { n: 34, unit: 9, date: "2026-12-04", title: "Sets and dictionaries", built: false },
   { n: 35, unit: 9, date: "2026-12-07", title: "Objects and classes", built: false },
 ];

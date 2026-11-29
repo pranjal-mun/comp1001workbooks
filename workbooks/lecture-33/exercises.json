@@ -1,0 +1,282 @@
+{
+  "id": "lecture-33",
+  "course": "COMP 1001: Introduction to Programming",
+  "title": "Lecture 33 Workbook",
+  "subtitle": "Handling file errors",
+  "exercises": {
+    "q1": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "12 2"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "12 2"
+        }
+      }
+    },
+    "q2": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "ab"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "ab"
+        },
+        "b2": {
+          "accept": [
+            "c"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "c"
+        },
+        "b3": {
+          "accept": [
+            "4"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "4"
+        },
+        "b4": {
+          "accept": [
+            "a"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "a"
+        }
+      }
+    },
+    "q3": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "B",
+            "b"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "B"
+        }
+      }
+    },
+    "q4": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "True",
+            "true"
+          ],
+          "placeholder": "",
+          "width": "5rem",
+          "show": "True"
+        },
+        "b2": {
+          "accept": [
+            "False",
+            "false"
+          ],
+          "placeholder": "",
+          "width": "5rem",
+          "show": "False"
+        }
+      }
+    },
+    "q5": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "FileNotFoundError"
+          ],
+          "placeholder": "exception",
+          "width": "13rem",
+          "show": "FileNotFoundError"
+        },
+        "b2": {
+          "accept": [
+            "FileExistsError"
+          ],
+          "placeholder": "exception",
+          "width": "11rem",
+          "show": "FileExistsError"
+        },
+        "b3": {
+          "accept": [
+            "PermissionError"
+          ],
+          "placeholder": "exception",
+          "width": "11rem",
+          "show": "PermissionError"
+        },
+        "b4": {
+          "accept": [
+            "ValueError"
+          ],
+          "placeholder": "exception",
+          "width": "8rem",
+          "show": "ValueError"
+        },
+        "b5": {
+          "accept": [
+            "ValueError"
+          ],
+          "placeholder": "exception",
+          "width": "8rem",
+          "show": "ValueError"
+        }
+      }
+    },
+    "q6": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "6"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "6"
+        },
+        "b2": {
+          "accept": [
+            "missing"
+          ],
+          "placeholder": "output",
+          "width": "6rem",
+          "show": "missing"
+        },
+        "b3": {
+          "accept": [
+            "end"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "end"
+        },
+        "b4": {
+          "accept": [
+            "end"
+          ],
+          "placeholder": "output",
+          "width": "5rem",
+          "show": "end"
+        }
+      }
+    },
+    "q7": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "B",
+            "b"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "B"
+        }
+      }
+    },
+    "q8": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "FileNotFoundError"
+          ],
+          "placeholder": "answer",
+          "width": "13rem",
+          "show": "FileNotFoundError"
+        },
+        "b2": {
+          "accept": [
+            "error"
+          ],
+          "placeholder": "answer",
+          "width": "5rem",
+          "show": "error"
+        },
+        "b3": {
+          "accept": [
+            "else"
+          ],
+          "placeholder": "answer",
+          "width": "5rem",
+          "show": "else"
+        }
+      }
+    },
+    "p1a": {
+      "type": "short",
+      "xp": 2,
+      "minChars": 10,
+      "rows": 3,
+      "placeholder": "Write your answer in your own words…",
+      "answer": "YG1hZGVgCgpgbWlzc2luZy50eHQgd2FzIG1hZGUuYAoKVGhlIGZpcnN0IHJ1biBtYWRlIHRoZSBmaWxlLCBzbyBvcGVuaW5nIGl0IHdpdGggbW9kZSBgInIiYCBmaW5kcyBpdCBvbiB0aGUgc2Vjb25kIHJ1bi4="
+    },
+    "p1b": {
+      "type": "short",
+      "xp": 2,
+      "minChars": 10,
+      "rows": 3,
+      "placeholder": "Write your answer in your own words…",
+      "answer": "SXQgbWFrZXMgdGhlIGZpbGUu"
+    },
+    "p2-plan": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "b1": {
+          "accept": [
+            "counts.txt was not found."
+          ],
+          "placeholder": "output",
+          "width": "18rem",
+          "show": "counts.txt was not found."
+        },
+        "b2": {
+          "accept": [
+            "Total: 15"
+          ],
+          "placeholder": "output",
+          "width": "8rem",
+          "show": "Total: 15"
+        },
+        "b3": {
+          "accept": [
+            "Bad line: invalid literal for int() with base 10: 'four'"
+          ],
+          "placeholder": "output",
+          "width": "26rem",
+          "show": "Bad line: invalid literal for int() with base 10: 'four'"
+        },
+        "b4": {
+          "accept": [
+            "Total: 0"
+          ],
+          "placeholder": "output",
+          "width": "7rem",
+          "show": "Total: 0"
+        }
+      }
+    }
+  }
+}
