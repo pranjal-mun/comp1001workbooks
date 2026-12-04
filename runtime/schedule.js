@@ -63,7 +63,7 @@ export const LECTURES = [
   { n: 31, unit: 8, date: "2026-11-27", title: "Input validation and robust programs", built: true, bosses: true },
   { n: 32, unit: 8, date: "2026-11-30", title: "Reading and writing text files", built: true },
   { n: 33, unit: 8, date: "2026-12-02", title: "Handling file errors", built: true },
-  { n: 34, unit: 9, date: "2026-12-04", title: "Sets and dictionaries", built: false },
+  { n: 34, unit: 9, date: "2026-12-04", title: "Tuples, sets and dictionaries", built: true },
   { n: 35, unit: 9, date: "2026-12-07", title: "Objects and classes", built: false },
 ];
 

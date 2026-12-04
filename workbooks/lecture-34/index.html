@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COMP 1001 – Lecture 34 Workbook</title>
+  <link rel="icon" href="../../runtime/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../runtime/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="stylesheet" href="../../runtime/workbook.css">
+  <script type="module">
+    import { initWorkbook } from "../../runtime/workbook.js";
+    initWorkbook({ id: "lecture-34", specs: "./exercises.json" });
+  </script>
+</head>
+<body>
+<main>
+
+<div class="wb-title-block">
+  <div>
+    <div class="wb-course">COMP 1001: Introduction to Programming</div>
+    <h1>Lecture 34 Workbook</h1>
+    <div class="wb-subtitle">Tuples, sets and dictionaries</div>
+    <p class="wb-meta">Pranjal Patra<br>Department of Computer Science, Memorial University of Newfoundland</p>
+  </div>
+  <img src="../../runtime/img/mun-logo.svg" alt="Memorial University of Newfoundland">
+</div>
+
+<section class="wb-outcomes">
+  <h2 id="outcomes" data-toc-title="Learning outcomes">Learning outcomes</h2>
+  <p>Tuples, sets and dictionaries are three new types for groups of values. This lecture introduces them, and later courses cover them in more depth.</p>
+  <p>Reading: §8.1, §8.2, §8.3</p>
+  <ul>
+    <li>Explain the difference between mutable and immutable types.</li>
+    <li>Create a tuple, read its values, unpack it, and return two values from a function as a tuple.</li>
+    <li>Create a set, add and remove values, and use union, intersection and difference.</li>
+    <li>Create a dictionary, look up, add, change and remove items, and loop over its keys and values.</li>
+  </ul>
+  <p class="wb-meta">Exercises award XP when you get them right; XP can be spent to reveal a model answer.</p>
+</section>
+<hr>
+<p class="wb-part" id="part-mutable-and-immutable">Mutable and immutable</p>
+<h2 id="s1">1. Mutable and immutable types</h2>
+<p>A <strong>mutable</strong> value can change after you make it. An <strong>immutable</strong> value cannot change.</p>
+<wb-example id="ex-s1"></wb-example>
+<p>Output:</p>
+<pre class="wb-output">[9, 6, 7]
+CAT
+cat
+TypeError: 'str' object does not support item assignment</pre>
+<div class="wb-table-wrap">
+<table>
+  <tbody>
+    <tr><td><strong>Immutable</strong></td><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>tuple</code></td></tr>
+    <tr><td><strong>Mutable</strong></td><td><code>list</code>, <code>set</code>, <code>dict</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>The assignment to <code>nums[0]</code> changes the first value in the list. Notice that <code>upper</code> returns a new string. The name <code>word</code> still refers to <code>"cat"</code>.</p>
+<h2 id="s2">2. Two names for one value</h2>
+<p>After <code>other = nums</code>, both names refer to the same list. The call to <code>append</code> changes that list, so the change is visible through both names.</p>
+<p>The expression <code>other + "s"</code> makes a new string. The assignment gives <code>other</code> the new string. The name <code>word</code> still refers to <code>"cat"</code>.</p>
+<p><strong>A list can change</strong></p>
+<wb-example id="ex-s2"></wb-example>
+<figure style="margin: 1rem auto; text-align: center">
+  <svg viewBox="0 0 280 120" width="280" height="120" role="img" aria-label="The names nums and other both have an arrow to one list [1, 2, 3, 4]." style="max-width: 100%; height: auto; font-family: ui-monospace, Menlo, monospace; font-size: 14px">
+    <defs><marker id="l34-arrow-list" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g stroke="currentColor" fill="none" stroke-width="1.5">
+      <rect x="10" y="20" width="70" height="30"/><rect x="10" y="70" width="70" height="30"/>
+      <rect x="150" y="45" width="120" height="30"/>
+      <line x1="80" y1="35" x2="148" y2="56" marker-end="url(#l34-arrow-list)"/>
+      <line x1="80" y1="85" x2="148" y2="64" marker-end="url(#l34-arrow-list)"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="45" y="40">nums</text><text x="45" y="90">other</text><text x="210" y="65">[1, 2, 3, 4]</text>
+    </g>
+  </svg>
+</figure>
+<p><strong>A string cannot change</strong></p>
+<wb-example id="ex-s2-2"></wb-example>
+<figure style="margin: 1rem auto; text-align: center">
+  <svg viewBox="0 0 260 120" width="260" height="120" role="img" aria-label="The name word has an arrow to the string cat. The name other has an arrow to a new string cats." style="max-width: 100%; height: auto; font-family: ui-monospace, Menlo, monospace; font-size: 14px">
+    <defs><marker id="l34-arrow-str" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g stroke="currentColor" fill="none" stroke-width="1.5">
+      <rect x="10" y="20" width="70" height="30"/><rect x="10" y="70" width="70" height="30"/>
+      <rect x="150" y="20" width="100" height="30"/><rect x="150" y="70" width="100" height="30"/>
+      <line x1="80" y1="35" x2="148" y2="35" marker-end="url(#l34-arrow-str)"/>
+      <line x1="80" y1="85" x2="148" y2="85" marker-end="url(#l34-arrow-str)"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="45" y="40">word</text><text x="45" y="90">other</text><text x="200" y="40">"cat"</text><text x="200" y="90">"cats"</text>
+    </g>
+  </svg>
+</figure>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 1</div>
+<p><strong>Question 1.</strong> Predict the output.</p>
+<pre><code>price = 4
+old_price = price
+price = price + 2
+<span class="wb-fn">print</span>(old_price)
+<span class="wb-fn">print</span>(price)</code></pre>
+<wb-table id="q1">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-tuples">Tuples</p>
+<h2 id="s3">3. What a tuple is</h2>
+<p>A <strong>tuple</strong> (type <code>tuple</code>) is an immutable sequence of values. Use a tuple for a fixed group of values, such as the coordinates of a point or the parts of a date.</p>
+<p>Write the values in parentheses with commas between them. Indexing, slicing and <code>len</code> work as they do for a list. You cannot add, change or remove a value in a tuple.</p>
+<wb-example id="ex-s3"></wb-example>
+<p>Output:</p>
+<pre class="wb-output">3
+3
+TypeError: 'tuple' object does not support item assignment</pre>
+<h2 id="s4">4. Use a tuple: <code>in</code>, loop and unpack</h2>
+<p>Use <code>in</code> to check if a value is in a tuple. A <code>for</code> loop gives one value at a time.</p>
+<p>The assignment <code>x, y = point</code> <strong>unpacks</strong> the tuple. Each value goes into its own variable. The number of variables must match the number of values.</p>
+<wb-example id="ex-s4"></wb-example>
+<h2 id="s5">5. Return two values</h2>
+<p>The statement <code>return a, b</code> returns the tuple <code>(a, b)</code>. The caller can unpack the tuple into two variables, as it does here with <code>low</code> and <code>high</code>.</p>
+<wb-example id="ex-s5"></wb-example>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Checkpoint 1</div>
+<p>What does this program print?</p>
+<pre><code>point = (2, 5)
+x, y = point
+x = x + 10
+<span class="wb-fn">print</span>(x, y)
+<span class="wb-fn">print</span>(point)
+<span class="wb-fn">print</span>(<span class="wb-fn">len</span>(point), point[-1])</code></pre>
+<wb-table id="cp1">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+        <tr><td>3</td><td data-blank="b3"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 2</div>
+<p><strong>Question 2.</strong> Suppose <code>sides = (7, 9)</code>. Which expression gives the first value in the tuple?</p>
+<ol type="A">
+  <li><code>sides[1]</code></li>
+  <li><code>sides[0]</code></li>
+  <li><code>len(sides)</code></li>
+  <li><code>7 in sides</code></li>
+</ol>
+<wb-table id="q2">
+  <table><tbody><tr><th>Answer</th><td data-blank="c"></td></tr></tbody></table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-sets">Sets</p>
+<h2 id="s6">6. What a set is</h2>
+<p>A <strong>set</strong> is a collection of values with no duplicates and no order. Use a set when you want to know if a value is there. A set has no index. The expression <code>numbers[0]</code> raises an error.</p>
+<p>Write the values in braces without colons. Use <code>set()</code> for an empty set. The expression <code>{}</code> makes an empty dictionary. Python can print the values in a set in any order.</p>
+<wb-example id="ex-s6"></wb-example>
+<h2 id="s7">7. Add, remove and <code>in</code></h2>
+<p>A set is mutable. The values in the set must be immutable. A list cannot be in a set.</p>
+<ul>
+  <li><code>s.add(x)</code> adds <code>x</code>. If <code>x</code> is already there, nothing changes.</li>
+  <li><code>s.discard(x)</code> removes <code>x</code>.</li>
+  <li><code>x in s</code> checks if <code>x</code> is in the set.</li>
+  <li><code>set(a_list)</code> makes a set from a list and keeps each value once.</li>
+</ul>
+<wb-example id="ex-s7"></wb-example>
+<h2 id="s8">8. Union, intersection and difference</h2>
+<p>Each operation in the table makes a new set. The sets <code>a</code> and <code>b</code> stay the same. In the table, <code>a - b</code> and <code>b - a</code> give different results.</p>
+<figure style="margin: 1rem auto; text-align: center">
+  <svg viewBox="0 0 260 170" width="260" height="170" role="img" aria-label="Two circles. Circle a holds 1 and 2 on its own. Circle b holds 5 on its own. The overlap of a and b holds 3 and 4." style="max-width: 100%; height: auto; font-family: ui-monospace, Menlo, monospace; font-size: 15px">
+    <g stroke="currentColor" fill="none" stroke-width="1.5">
+      <circle cx="100" cy="95" r="62"/><circle cx="170" cy="95" r="62"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="80" y="22" font-weight="bold">a</text><text x="190" y="22" font-weight="bold">b</text>
+      <text x="72" y="85">1</text><text x="72" y="115">2</text>
+      <text x="135" y="85">3</text><text x="135" y="115">4</text>
+      <text x="198" y="100">5</text>
+    </g>
+  </svg>
+</figure>
+<wb-example id="ex-s8"></wb-example>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Operation</th><th>Code</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Union</strong>: in <code>a</code> or in <code>b</code></td><td><code>a | b</code></td><td><code>{1, 2, 3, 4, 5}</code></td></tr>
+    <tr><td><strong>Intersection</strong>: in both</td><td><code>a &amp; b</code></td><td><code>{3, 4}</code></td></tr>
+    <tr><td><strong>Difference</strong>: in <code>a</code>, not in <code>b</code></td><td><code>a - b</code></td><td><code>{1, 2}</code></td></tr>
+    <tr><td></td><td><code>b - a</code></td><td><code>{5}</code></td></tr>
+  </tbody>
+</table>
+</div>
+<h2 id="s9">9. Find the common words in two texts</h2>
+<p>The function splits each text into words. The call to <code>set</code> keeps each word once. Notice that <code>"the"</code> appears more than once in each text.</p>
+<p>The operator <code>&amp;</code> keeps the words that are in both sets. The function <code>sorted</code> puts those words in a sorted list.</p>
+<wb-example id="ex-s9"></wb-example>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Checkpoint 2</div>
+<p>What does this program print?</p>
+<pre><code>x = {10, 20, 30}
+y = {30, 40}
+<span class="wb-fn">print</span>(x &amp; y)
+<span class="wb-fn">print</span>(x - y)
+<span class="wb-fn">print</span>(<span class="wb-fn">len</span>(x | y))
+x.add(20)
+<span class="wb-fn">print</span>(<span class="wb-fn">len</span>(x))</code></pre>
+<wb-table id="cp2">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+        <tr><td>3</td><td data-blank="b3"></td></tr>
+        <tr><td>4</td><td data-blank="b4"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 3</div>
+<p><strong>Question 3.</strong> Mark each statement about the set true or false.</p>
+<pre><code>numbers = set([4, 4, 6])</code></pre>
+<wb-table id="q3">
+  <table>
+    <thead><tr><th>Statement</th><th>True or False</th></tr></thead>
+    <tbody>
+        <tr><td>The value <code>4</code> appears twice in the set.</td><td data-blank="b1"></td></tr>
+        <tr><td>The set has two values.</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<p class="wb-part" id="part-dictionaries">Dictionaries</p>
+<h2 id="s10">10. Why dictionaries?</h2>
+<p>A program often needs to find a value by name. Consider a program that looks up a mark by name. With two lists, the names and the marks must stay in the same order. A dictionary stores each name with its mark.</p>
+<p><strong>With two lists</strong></p>
+<wb-example id="ex-s10"></wb-example>
+<p><strong>With a dictionary</strong></p>
+<wb-example id="ex-s10-2"></wb-example>
+<p>In a dictionary you find each item by its <strong>key</strong>. A dictionary is mutable. You can add, change and remove items.</p>
+<h2 id="s11">11. What a dictionary is</h2>
+<p>A <strong>dictionary</strong> (type <code>dict</code>) stores pairs. Each pair is a <strong>key</strong> and its <strong>value</strong>. A pair is also called an <strong>item</strong>.</p>
+<ul>
+  <li>Write the items in braces <code>{ }</code>. Put a colon between a key and its value.</li>
+  <li>Each key appears only once. Two keys can have the same value.</li>
+  <li>A key must be immutable. A string or a number can be a key. A list cannot be a key.</li>
+  <li>A value can be any type.</li>
+</ul>
+<figure style="margin: 1rem auto; text-align: center">
+  <svg viewBox="0 0 260 170" width="260" height="170" role="img" aria-label="Three keys, each with an arrow to its value: Ada to 82, Ben to 91, Cy to 76." style="max-width: 100%; height: auto; font-family: ui-monospace, Menlo, monospace; font-size: 14px">
+    <defs><marker id="l34-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g fill="currentColor" text-anchor="middle" font-weight="bold" font-family="system-ui, sans-serif">
+      <text x="50" y="20">key</text><text x="200" y="20">value</text>
+    </g>
+    <g stroke="currentColor" fill="none" stroke-width="1.5">
+      <rect x="10" y="35" width="80" height="30"/><rect x="170" y="35" width="60" height="30"/>
+      <rect x="10" y="85" width="80" height="30"/><rect x="170" y="85" width="60" height="30"/>
+      <rect x="10" y="135" width="80" height="30"/><rect x="170" y="135" width="60" height="30"/>
+      <line x1="90" y1="50" x2="168" y2="50" marker-end="url(#l34-arrow2)"/>
+      <line x1="90" y1="100" x2="168" y2="100" marker-end="url(#l34-arrow2)"/>
+      <line x1="90" y1="150" x2="168" y2="150" marker-end="url(#l34-arrow2)"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="50" y="55">"Ada"</text><text x="200" y="55">82</text>
+      <text x="50" y="105">"Ben"</text><text x="200" y="105">91</text>
+      <text x="50" y="155">"Cy"</text><text x="200" y="155">76</text>
+    </g>
+  </svg>
+</figure>
+<wb-example id="ex-s11"></wb-example>
+<h2 id="s12">12. Look up a value: <code>[ ]</code>, <code>in</code> and <code>get</code></h2>
+<ul>
+  <li><code>d[key]</code> gives the value. If the key is missing, Python raises a <code>KeyError</code>.</li>
+  <li><code>key in d</code> checks if the key is in the dictionary.</li>
+  <li><code>d.get(key, default)</code> gives the value if the key is present. If the key is missing, it gives the default. If you leave out the default, it gives <code>None</code> for a missing key.</li>
+  <li><code>len(d)</code> gives the number of items.</li>
+</ul>
+<wb-example id="ex-s12"></wb-example>
+<h2 id="s13">13. Add, change and remove items</h2>
+<ul>
+  <li><code>d[key] = value</code> adds an item if the key is missing.</li>
+  <li><code>d[key] = value</code> changes the value if the key is already in the dictionary.</li>
+  <li><code>del d[key]</code> removes the key and its value. If the key is missing, Python raises a <code>KeyError</code>.</li>
+</ul>
+<p>Python keeps the items in the order that you added them.</p>
+<wb-example id="ex-s13"></wb-example>
+<h2 id="s14">14. Loop over a dictionary</h2>
+<p>The loop <code>for key in d</code> gives one key at a time. The method <code>d.keys()</code> gives the keys. The method <code>d.values()</code> gives the values.</p>
+<p>The method <code>d.items()</code> gives each item as a tuple <code>(key, value)</code>. The second loop unpacks each item into <code>name</code> and <code>mark</code>.</p>
+<wb-example id="ex-s14"></wb-example>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Checkpoint 3</div>
+<p>What does this program print?</p>
+<pre><code>stock = {<span class="wb-str">"pens"</span>: 10, <span class="wb-str">"pads"</span>: 4}
+stock[<span class="wb-str">"pads"</span>] = stock[<span class="wb-str">"pads"</span>] + 6
+stock[<span class="wb-str">"clips"</span>] = 3
+<span class="wb-kw">del</span> stock[<span class="wb-str">"pens"</span>]
+<span class="wb-fn">print</span>(stock)
+<span class="wb-fn">print</span>(stock.get(<span class="wb-str">"pens"</span>, 0))
+<span class="wb-fn">print</span>(<span class="wb-str">"clips"</span> <span class="wb-kw">in</span> stock)</code></pre>
+<wb-table id="cp3">
+  <table>
+    <thead><tr><th>Line</th><th>Output</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td data-blank="b1"></td></tr>
+        <tr><td>2</td><td data-blank="b2"></td></tr>
+        <tr><td>3</td><td data-blank="b3"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="s15">15. Count the words in a text</h2>
+<p>Each word is a key. Its count is the value. A new word starts at <code>1</code>. When the word appears again, the function adds <code>1</code> to its count.</p>
+<wb-example id="ex-s15"></wb-example>
+<div class="wb-checkpoint">
+  <div class="wb-block-title">Quick check 4</div>
+<p><strong>Question 4.</strong> Fill in the gaps so the loop prints each name and its price.</p>
+<pre><code>prices = {<span class="wb-str">"tea"</span>: 3, <span class="wb-str">"rice"</span>: 5}
+<span class="wb-kw">for</span> name, ____(a)____ <span class="wb-kw">in</span> prices.____(b)____():
+    <span class="wb-fn">print</span>(name, price)</code></pre>
+<wb-table id="q4">
+  <table>
+    <thead><tr><th>Gap</th><th>Answer</th></tr></thead>
+    <tbody>
+        <tr><td>(a)</td><td data-blank="b1"></td></tr>
+        <tr><td>(b)</td><td data-blank="b2"></td></tr>
+    </tbody>
+  </table>
+</wb-table>
+</div>
+<h2 id="review" data-toc-title="Review" data-toc-group>Review</h2>
+<h3>Mutable or immutable</h3>
+<div class="wb-table-wrap">
+<table>
+  <tbody>
+    <tr><td>Immutable</td><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>tuple</code></td></tr>
+    <tr><td>Mutable</td><td><code>list</code>, <code>set</code>, <code>dict</code></td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li>An immutable value cannot change. An operation can make a new value.</li>
+  <li>After <code>b = a</code>, both names refer to the same list. A change through <code>b</code> shows through <code>a</code>.</li>
+  <li>A set value and a dictionary key must be immutable.</li>
+</ul>
+<h3>Tuple <code>t = (3, 4)</code></h3>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Code</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>t[0]</code></td><td>the first value</td></tr>
+    <tr><td><code>len(t)</code></td><td>number of values</td></tr>
+    <tr><td><code>x in t</code></td><td>is <code>x</code> there?</td></tr>
+    <tr><td><code>for x in t:</code></td><td>each value</td></tr>
+    <tr><td><code>a, b = t</code></td><td>unpack into two variables</td></tr>
+    <tr><td><code>return a, b</code></td><td>return the tuple <code>(a, b)</code></td></tr>
+    <tr><td><code>t[0] = 5</code></td><td><code>TypeError</code></td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Set <code>s = {1, 2, 3}</code></h3>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Code</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>set()</code></td><td>an empty set</td></tr>
+    <tr><td><code>s.add(x)</code></td><td>add <code>x</code></td></tr>
+    <tr><td><code>s.discard(x)</code></td><td>remove <code>x</code></td></tr>
+    <tr><td><code>x in s</code></td><td>is <code>x</code> there?</td></tr>
+    <tr><td><code>a | b</code></td><td>union</td></tr>
+    <tr><td><code>a &amp; b</code></td><td>intersection</td></tr>
+    <tr><td><code>a - b</code></td><td>difference</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Dictionary <code>d = {"Ada": 82}</code></h3>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Code</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>d[key]</code></td><td>the value, or <code>KeyError</code></td></tr>
+    <tr><td><code>d[key] = value</code></td><td>add or change an item</td></tr>
+    <tr><td><code>del d[key]</code></td><td>remove an item</td></tr>
+    <tr><td><code>key in d</code></td><td>is the key there?</td></tr>
+    <tr><td><code>d.get(key, default)</code></td><td>the value, or <code>default</code></td></tr>
+    <tr><td><code>for k, v in d.items():</code></td><td>each key and value</td></tr>
+    <tr><td><code>len(d)</code></td><td>number of items</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>List, tuple, set or dictionary</h3>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th></th><th>List</th><th>Tuple</th><th>Set</th><th>Dictionary</th></tr></thead>
+  <tbody>
+    <tr><td>Example</td><td><code>[82, 91, 82]</code></td><td><code>(3, 4)</code></td><td><code>{82, 91}</code></td><td><code>{"Ada": 82}</code></td></tr>
+    <tr><td>Find an item by</td><td>its index</td><td>its index</td><td><code>in</code> only</td><td>its key</td></tr>
+    <tr><td>Duplicates</td><td>yes</td><td>yes</td><td>no</td><td>keys: no, values: yes</td></tr>
+    <tr><td>Order</td><td>yes</td><td>yes</td><td>no</td><td>order of adding</td></tr>
+    <tr><td>Mutable</td><td>yes</td><td><strong>no</strong></td><td>yes</td><td>yes</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li>Use a <strong>list</strong> when the order matters and the values can change.</li>
+  <li>Use a <strong>tuple</strong> for a fixed group of values that must not change.</li>
+  <li>Use a <strong>set</strong> when you only ask if a value is there, or you want no duplicates.</li>
+  <li>Use a <strong>dictionary</strong> when you find a value by a name or a key.</li>
+</ul>
+<h2 id="coding-practice" data-toc-group>Coding Practice</h2>
+<p>These items give more practice with tuples, sets and dictionaries.</p>
+<h3>1. Minutes and seconds</h3>
+<p>Write <code>split_time(total_seconds)</code>. It takes a whole number of seconds and returns the tuple <code>(minutes, seconds)</code>.</p>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Input:</th><th>Output:</th></tr></thead>
+  <tbody>
+    <tr><td><code>125</code></td><td><code>(2, 5)</code></td></tr>
+    <tr><td><code>60</code></td><td><code>(1, 0)</code></td></tr>
+    <tr><td><code>59</code></td><td><code>(0, 59)</code></td></tr>
+    <tr><td><code>0</code></td><td><code>(0, 0)</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Call the function with <code>125</code> and unpack the tuple. Print this line with an f-string.</p>
+<pre class="wb-output">125 seconds is 2 minutes and 5 seconds</pre>
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>The input is 0 or more.</li>
+  <li>Use <code>//</code> and <code>%</code>.</li>
+  <li>Write a docstring for the function.</li>
+</ul>
+</div>
+<wb-exercise id="p1"></wb-exercise>
+<h3>2. Blocked sites</h3>
+<p><strong>(a)</strong> A program checks if a site is blocked. Should it store the blocked site names in a list, a set or a dictionary? Give your reason in one sentence.</p>
+<wb-short id="p2a"></wb-short>
+<p><strong>(b)</strong> Write <code>blocked_visits(visits, blocked)</code>. The first argument is a list of site names. A name can appear more than once. The second argument is a set of blocked site names. The function returns a sorted list of the blocked sites that were visited. Each name appears once.</p>
+<p>Input: <code>["news.com", "game.com", "news.com", "chat.com"]</code> and <code>{"game.com", "chat.com", "shop.com"}</code><br> Output: <code>['chat.com', 'game.com']</code></p>
+<p>Input: <code>["news.com"]</code> and <code>{"game.com", "chat.com", "shop.com"}</code><br> Output: <code>[]</code></p>
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>Use <code>set()</code> and <code>&amp;</code>.</li>
+  <li>Write a docstring for the function.</li>
+  <li>Call the function with the first example and print the result.</li>
+</ul>
+</div>
+<wb-exercise id="p2"></wb-exercise>
+<h3>3. Spell the digits</h3>
+<p>Write <code>spell_digits(text)</code>. It takes a string and returns a new string. Replace each digit with its English word. Replace every other character with <code>?</code>.</p>
+<p>Keep the original order. Separate the results with single spaces. An empty input string gives an empty string.</p>
+<pre><code>DIGIT_NAMES = {
+    <span class="wb-str">"0"</span>: <span class="wb-str">"zero"</span>, <span class="wb-str">"1"</span>: <span class="wb-str">"one"</span>, <span class="wb-str">"2"</span>: <span class="wb-str">"two"</span>, <span class="wb-str">"3"</span>: <span class="wb-str">"three"</span>, <span class="wb-str">"4"</span>: <span class="wb-str">"four"</span>,
+    <span class="wb-str">"5"</span>: <span class="wb-str">"five"</span>, <span class="wb-str">"6"</span>: <span class="wb-str">"six"</span>, <span class="wb-str">"7"</span>: <span class="wb-str">"seven"</span>, <span class="wb-str">"8"</span>: <span class="wb-str">"eight"</span>, <span class="wb-str">"9"</span>: <span class="wb-str">"nine"</span>
+}</code></pre>
+<div class="wb-table-wrap">
+<table>
+  <thead><tr><th>Input:</th><th>Output:</th></tr></thead>
+  <tbody>
+    <tr><td><code>"405"</code></td><td><code>four zero five</code></td></tr>
+    <tr><td><code>"7"</code></td><td><code>seven</code></td></tr>
+    <tr><td><code>"2a"</code></td><td><code>two ?</code></td></tr>
+    <tr><td><code>""</code></td><td>an empty string</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="wb-block">
+  <div class="wb-block-title">Constraints</div>
+<ul>
+  <li>Look up each character with <code>DIGIT_NAMES.get(ch, "?")</code>.</li>
+  <li>Write a docstring for the function.</li>
+  <li>Call the function with the first example and print the result.</li>
+</ul>
+</div>
+<wb-exercise id="p3"></wb-exercise>
+
+<hr>
+<p class="wb-meta">End of Lecture 34 Workbook.</p>
+</main>
+</body>
+</html>
