@@ -1,0 +1,126 @@
+{
+  "id": "lecture-35",
+  "course": "COMP 1001: Introduction to Programming",
+  "title": "Lecture 35 Workbook",
+  "subtitle": "Objects and classes",
+  "exercises": {
+    "q1": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "B",
+            "b"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "B"
+        }
+      }
+    },
+    "q2": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "D",
+            "d"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "D"
+        }
+      }
+    },
+    "q3": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "A",
+            "a"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "A"
+        }
+      }
+    },
+    "q4": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "C",
+            "c"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "C"
+        }
+      }
+    },
+    "q5": {
+      "type": "table",
+      "xp": 1,
+      "blanks": {
+        "c": {
+          "accept": [
+            "B",
+            "b"
+          ],
+          "placeholder": "",
+          "width": "3.5rem",
+          "show": "B"
+        }
+      }
+    },
+    "ex-s1": {
+      "type": "example",
+      "code": "names = [\"Ada\", \"Ben\"]\nids = [1001, 1002]\ngrades = [{\"Math\": 82},\n          {\"Math\": 91, \"Physics\": 75}]\n\ni = names.index(\"Ben\")\nprint(ids[i], grades[i])",
+      "output": "1002 {'Math': 91, 'Physics': 75}"
+    },
+    "ex-s1-2": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\nben = Student(\"Ben\", 1002)\nben.add_grade(\"Math\", 91)\nben.add_grade(\"Physics\", 75)\n\nprint(ben.student_id, ben.grades)",
+      "output": "1002 {'Math': 91, 'Physics': 75}"
+    },
+    "ex-s3": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}"
+    },
+    "ex-s4": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\nada = Student(\"Ada\", 1001)"
+    },
+    "ex-s5": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\nada = Student(\"Ada\", 1001)\nben = Student(\"Ben\", 1002)\n\nprint(ada.name)\nprint(ben.student_id)\nprint(ada.grades)\nprint(type(ada))",
+      "output": "Ada\n1002\n{}\n<class '__main__.Student'>"
+    },
+    "ex-s6": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\nada = Student(\"Ada\", 1001)\nada.add_grade(\"Math\", 82)\nada.add_grade(\"Physics\", 90)\nprint(ada.grades)",
+      "output": "{'Math': 82, 'Physics': 90}"
+    },
+    "ex-s7": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\n# ada has Math 82 and Physics 90\nada = Student(\"Ada\", 1001)\nada.add_grade(\"Math\", 82)\nada.add_grade(\"Physics\", 90)\nben = Student(\"Ben\", 1002)\nprint(ada.average())\nprint(ben.average())",
+      "output": "86.0\n0.0"
+    },
+    "ex-s8": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\nada = Student(\"Ada\", 1001)\nben = Student(\"Ben\", 1002)\nada.add_grade(\"Math\", 82)\nben.add_grade(\"Math\", 91)\nben.add_grade(\"Physics\", 75)\nprint(ada.grades)\nprint(ben.grades)",
+      "output": "{'Math': 82}\n{'Math': 91, 'Physics': 75}"
+    },
+    "ex-s9": {
+      "type": "example",
+      "code": "class Student:\n    def __init__(self, name, student_id):\n        self.name = name\n        self.student_id = student_id\n        self.grades = {}\n\n    def add_grade(self, course, mark):\n        \"\"\"Store mark for course.\"\"\"\n        self.grades[course] = mark\n\n    def average(self):\n        \"\"\"Return the average mark, or 0.0 if no grades.\"\"\"\n        if len(self.grades) == 0:\n            return 0.0\n        return sum(self.grades.values()) / len(self.grades)\n\n\nada = Student(\"Ada\", 1001)\nada.add_grade(\"Math\", 82)\nada.add_grade(\"Physics\", 90)\n\nben = Student(\"Ben\", 1002)\nben.add_grade(\"Math\", 91)\nben.add_grade(\"Physics\", 75)\n\ncy = Student(\"Cy\", 1003)\ncy.add_grade(\"Math\", 70)\n\nstudents = [ada, ben, cy]\n\nfor student in students:\n    print(student.name, student.average())\n\nbest = students[0]\nfor student in students:\n    if student.average() > best.average():\n        best = student\nprint(\"Highest average:\", best.name)",
+      "output": "Ada 86.0\nBen 83.0\nCy 70.0\nHighest average: Ada"
+    }
+  }
+}
